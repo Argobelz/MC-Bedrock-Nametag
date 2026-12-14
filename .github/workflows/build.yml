@@ -1,0 +1,39 @@
+name: Build mod
+
+on:
+  workflow_dispatch:
+    inputs:
+      ll_version:
+        description: "LeviLamina client version of your LeviLauncher instance (example: 26.60.13). Leave empty for latest."
+        required: false
+        default: ""
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      LL_VERSION: ${{ inputs.ll_version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: xmake-io/github-action-setup-xmake@v1
+        with:
+          xmake-version: latest
+
+      - name: Update xmake repos
+        run: xmake repo -u
+
+      - name: Configure
+        run: xmake f -y -p windows -a x64 -m release --target_type=client
+
+      - name: Build
+        run: xmake -y
+
+      - name: Show output
+        shell: pwsh
+        run: Get-ChildItem -Recurse bin | Select-Object FullName
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nametag-mod
+          path: bin/nametag-mod/
