@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    runs-on: windows-2022
+    runs-on: windows-latest
     env:
       LL_VERSION: ${{ inputs.ll_version }}
     steps:
@@ -20,6 +20,13 @@ jobs:
         with:
           xmake-version: latest
 
+      - name: Install LLVM (LeviLamina needs a recent clang-cl)
+        shell: pwsh
+        run: |
+          choco upgrade llvm -y --no-progress
+          "C:\Program Files\LLVM\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+          & "C:\Program Files\LLVM\bin\clang.exe" --version
+
       - name: Update xmake repos
         run: xmake repo -u
 
@@ -27,7 +34,7 @@ jobs:
         run: xmake f -y -p windows -a x64 -m release --target_type=client
 
       - name: Build
-        run: xmake -y
+        run: xmake -y -vD
 
       - name: Show output
         shell: pwsh
