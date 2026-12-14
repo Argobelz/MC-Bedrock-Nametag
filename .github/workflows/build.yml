@@ -8,6 +8,9 @@ on:
         required: false
         default: ""
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -44,3 +47,13 @@ jobs:
         with:
           name: nametag-mod
           path: bin/nametag-mod/
+
+      - name: Publish release (zip + mcmod, manifest at the root)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "build-${{ github.run_number }}"
+          Compress-Archive -Path "bin/nametag-mod/*" -DestinationPath "nametag-mod.zip"
+          Copy-Item nametag-mod.zip nametag-mod.mcmod
+          gh release create $tag nametag-mod.zip nametag-mod.mcmod --title "NameTag mod build ${{ github.run_number }}" --notes "Built against LeviLamina client ${{ inputs.ll_version }} (blank = latest)."
